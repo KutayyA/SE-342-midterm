@@ -1,8 +1,9 @@
 # Team Members
 Kutay Atlas
 
-# Link to jira 
+# Link to jira and github
 -- https://kuatya-jiraproject.atlassian.net/jira/software/projects/SM/boards/3/timeline
+-- https://github.com/KutayyA/SE-342-midterm 
 
 # Database Engine
 -- postgresql
