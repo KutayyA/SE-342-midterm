@@ -1,0 +1,98 @@
+{
+  "executionDate": "2026-12-29T11:59:32.333Z",
+  "environment": "Local Node.js/Express + disposable PostgreSQL database",
+  "testDatabase": "Disposable; dropped after execution",
+  "setupError": null,
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "blocked": 0
+  },
+  "records": [
+    {
+      "testId": "EX-01",
+      "status": "PASS",
+      "actual": "All three registered roles received tokens with the correct role and profile ID; normalized customer email succeeded; unknown email returned 404.",
+      "evidence": "POST /api/auth/login: CUSTOMER=200/profile 1, TECHNICIAN=200/profile 1, COORDINATOR=200/profile 1, unknown email=404.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-01",
+      "status": "PASS",
+      "actual": "Default repair persisted with status WAITING.",
+      "evidence": "INSERT ... DEFAULT VALUES RETURNING rep_status -> WAITING.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "EX-02",
+      "status": "PASS",
+      "actual": "Customer saw only their requests; own quote changed to ACCEPTED; foreign quote decision returned 404 and remained WAITING.",
+      "evidence": "GET requests=200 (IDs 7,6,5,4,3,1); own PATCH=200/ACCEPTED; foreign PATCH=404; foreign DB q_state=WAITING.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "EX-04",
+      "status": "PASS",
+      "actual": "Busy technician was rejected; available technician was assigned; assigned technician and request disappeared from the respective available/pending lists.",
+      "evidence": "Available before=[5]; busy assignment=409; valid assignment=200; available after=0; request 7 pending=false.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "EX-03",
+      "status": "PASS",
+      "actual": "Whitespace quote was rejected; valid trimmed quote was saved; duplicate returned 409; quote appeared in both technician and customer views.",
+      "evidence": "Whitespace POST=400; valid POST=201; duplicate POST=409; technician/customer q_text=\"Replace the valve; total $125\"; customer q_state=WAITING.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-02",
+      "status": "PASS",
+      "actual": "WAITING → IN_REPAIR → FINISHED succeeded; FINISHED persisted and technician assignment was released.",
+      "evidence": "PATCH IN_REPAIR=200; PATCH FINISHED=200; DB rep_status=FINISHED; DB tech service_request=NULL.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-03",
+      "status": "PASS",
+      "actual": "WAITING → REJECTED succeeded; REJECTED persisted and technician assignment was released.",
+      "evidence": "PATCH REJECTED=200; DB rep_status=REJECTED; DB tech service_request=NULL.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-04",
+      "status": "PASS",
+      "actual": "Skipped WAITING → FINISHED was rejected; persisted status and assignment were unchanged.",
+      "evidence": "PATCH FINISHED=400 (Invalid repair status transition: WAITING -> FINISHED); DB rep_status=WAITING; DB tech service_request=5.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-05",
+      "status": "PASS",
+      "actual": "Direct SQL attempt to change FINISHED → WAITING raised SQLSTATE 23514 and the stored value remained FINISHED.",
+      "evidence": "PL/pgSQL assertion exited 0; follow-up SELECT rep_status=FINISHED.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-06",
+      "status": "PASS",
+      "actual": "Unknown status BROKEN returned HTTP 400 and no repair record was linked.",
+      "evidence": "PATCH BROKEN=400 (status must be one of WAITING, REJECTED, IN_REPAIR, FINISHED); DB service_request.rep_id=NULL.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "DSM-07",
+      "status": "PASS",
+      "actual": "Direct SQL insert with initial status IN_REPAIR was rejected; no row was persisted with that initial status.",
+      "evidence": "PL/pgSQL assertion exited 0; count(rep_status=IN_REPAIR)=0.",
+      "jiraDefectId": "N/A"
+    },
+    {
+      "testId": "EX-05",
+      "status": "PASS",
+      "actual": "Boundary IDs 0 and -1 both returned HTTP 400; valid request's status remained WAITING.",
+      "evidence": "PATCH ID 0=400; PATCH ID -1=400; DB rep_status=WAITING.",
+      "jiraDefectId": "N/A"
+    }
+  ]
+}
